@@ -1,20 +1,23 @@
 const express = require('express')
+const mongoose = require('mongoose')
 const cors = require('cors')
-const bodyParser = require('body-parser')
-const connect = require('./config/db')
-const scholarships = require('./routes/scholarships')
-const notices = require('./routes/notices')
-const volunteers = require('./routes/volunteers')
+
+const scholarshipRoutes = require('./routes/scholarships')
+const noticeRoutes = require('./routes/notices')
+const resourceRoutes = require('./routes/resources')
 
 const app = express()
 app.use(cors())
-app.use(bodyParser.json())
+app.use(express.json())
 
-app.use('/api/scholarships', scholarships)
-app.use('/api/notices', notices)
-app.use('/api/volunteers', volunteers)
+// Connect to MongoDB
+mongoose.connect('mongodb://localhost:27017/educonnect')
+  .then(()=>console.log('MongoDB connected'))
+  .catch(err=>console.log(err))
 
-const MONGO_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/educonnect'
-connect(MONGO_URI).then(()=>{
-  app.listen(process.env.PORT||4000, ()=> console.log('Server running on 4000'))
-}).catch(e=>{console.error('DB connect failed',e)})
+// Existing routes
+app.use('/api/scholarships', scholarshipRoutes)
+app.use('/api/notices', noticeRoutes)
+app.use('/api/resources', resourceRoutes)
+
+app.listen(3000, ()=>console.log('Server is running on port 3000'))

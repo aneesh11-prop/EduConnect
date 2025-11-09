@@ -8,6 +8,7 @@ router.get('/', async (req,res)=>{
 })
 
 router.post('/', async (req,res)=>{
+  // Now accepts 'type' and 'link'
   const n = new Notice(req.body)
   await n.save()
   res.json(n)
